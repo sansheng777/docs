@@ -1,20 +1,85 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "文档概览"
+description: "一把 API Key 原生直通 Claude 5.6、GPT 6.x 与 Gemini 4，完整透传 Prompt Cache、深度思考签名与超长流式推理。"
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+StochEdge 是面向重度 AI 开发者与生产应用的大模型 API 网关。使用同一把 API Key，即可通过原生协议直通 **Anthropic Claude**、**OpenAI GPT** 与 **Google Gemini** 全线主力模型。
 
-<Check>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Check>
+## 快速入口
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+<CardGroup cols={2}>
+  <Card title="3 分钟快速开始" icon="bolt" href="/quickstart">
+    注册充值、创建 API 密钥、核对三家协议 Base URL，立即跑通第一条请求。
+  </Card>
+  <Card title="Claude Code 接入" icon="terminal" href="/guides/claude-code">
+    原生 `/v1/messages` 透传，支持自适应思考签名回传与 95%+ 缓存命中。
+  </Card>
+  <Card title="Codex CLI / OpenCode" icon="microchip" href="/guides/codex-cli">
+    原生 `/v1/responses` 协议，一键切换 `default` 标准档与 `gpt-fast` 极速档。
+  </Card>
+  <Card title="Cursor / Cline / Cherry Studio" icon="layer-group" href="/guides/clients">
+    主流 AI IDE 插件与桌面聊天客户端配置清单，照抄即用。
+  </Card>
+  <Card title="官方 SDK 代码示例" icon="code" href="/guides/sdks">
+    Anthropic、OpenAI 与 Google Gemini 官方 Python / Node.js SDK 无缝替换。
+  </Card>
+  <Card title="模型目录、计费与缓存" icon="coins" href="/reference/pricing">
+    查看 14 款正式模型透明美元单价、0.025×–0.05× 缓存读倍率与防透支预占规则。
+  </Card>
+</CardGroup>
+
+## API 接入地址一览
+
+所有模型请求均走独立高速入口 `api.stochedge.com`，请严格按对应协议填写 Base URL：
+
+| 协议 / 工具 | Base URL | 鉴权方式 | 注意事项 |
+| --- | --- | --- | --- |
+| **OpenAI 协议**（Codex / Cursor / 全模型兼容） | `https://api.stochedge.com/v1` | `Authorization: Bearer sk-...` | 结尾**带 `/v1`**，支持 `/responses` 与 `/chat/completions` |
+| **Anthropic 原生**（Claude Code / Anthropic SDK） | `https://api.stochedge.com` | `x-api-key: sk-...` | 结尾**不带 `/v1`**，SDK 自动拼 `/v1/messages` |
+| **Google Gemini 原生**（`google-genai` SDK） | `https://api.stochedge.com` | `x-goog-api-key: sk-...` | 结尾**不带 `/v1`**，SDK 自动拼 `/v1beta/...` |
+
+## 30 秒调用体验
+
+<CodeGroup>
+
+```json Claude Code (~/.claude/settings.json)
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.stochedge.com",
+    "ANTHROPIC_AUTH_TOKEN": "sk-你的密钥",
+    "ANTHROPIC_MODEL": "claude-opus-5-6"
+  }
+}
+```
+
+```toml Codex CLI (~/.codex/config.toml)
+model_provider = "stochedge"
+model = "gpt-6.2-sol"
+
+[model_providers.stochedge]
+name = "StochEdge"
+base_url = "https://api.stochedge.com/v1"
+env_key = "STOCHEDGE_API_KEY"
+wire_api = "responses"
+```
+
+```bash cURL 实测
+curl -sS https://api.stochedge.com/v1/messages \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: sk-你的密钥" \
+  -H "anthropic-version: 2023-06-01" \
+  -d '{
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "messages": [{"role": "user", "content": "Hello StochEdge"}]
+  }'
+```
+
+</CodeGroup>
+
+## 核心特性
+
+- **原生协议零损透传**：完整支持 Anthropic `/v1/messages`、OpenAI `/v1/responses`、Gemini `/v1beta` 与通用 `/v1/chat/completions`，完整保留工具调用与思考签名。
+- **高命中 Prompt Cache**：主力集群粘性路由，Claude Code 与 Codex CLI 多轮编码实测缓存命中率稳定在 **93%–99%**，缓存读低至 `0.025×`–`0.05×`。
+- **超长深度思考不断连**：专用独立 API 入口突破传统 100 秒超时瓶颈，全链路 SSE 零缓冲逐块下发。
+- **透明美元实时对账**：控制台可查逐笔输入、输出、思考与缓存 Token 明细；遇到问题可随时查阅 [常见报错与排查](/reference/faq)。

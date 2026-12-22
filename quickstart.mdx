@@ -1,47 +1,99 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "快速开始"
+description: "3 分钟完成注册、充值、创建 API 密钥并跑通第一条大模型 API 请求。"
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+只需 3 分钟，即可使用 StochEdge 接入 Claude、GPT 与 Gemini 全线主力模型。
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+## 接入步骤
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
-
-    ```bash inline
-    npm install your-package
-    ```
+  <Step title="注册并登录控制台">
+    访问 [StochEdge 官网](https://www.stochedge.com)，支持邮箱验证码注册，或直接使用 Google / GitHub 账号一键登录。
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
-
-    ```bash inline
-    your-cli init
-    ```
+  <Step title="为账户充值">
+    进入控制台 **「钱包 / 充值」**，使用支付宝扫码完成充值。付款后按实时汇率自动折算为美元余额入账（0 通道费，无隐藏手续费）。
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
-
-    ```bash inline
-    your-cli start
-    ```
+  <Step title="创建 API 密钥">
+    进入 **「API 密钥」** 页面，点击 **「新建密钥」**：
+    - **默认全模型组（`default`）**：一把 Key 同时调用 Claude、GPT 标准档与 Gemini 全部模型。
+    - **GPT 极速档（`gpt-fast`）**：需要 GPT Ultrafast 极速输出时，单独新建一把绑定 `gpt-fast` 分组的密钥。
+  </Step>
+  <Step title="配置 Base URL 与密钥发起调用">
+    复制生成的 `sk-...` 密钥，按下方协议对照表填入对应客户端或 SDK 即可开始使用。
   </Step>
 </Steps>
 
-<Check>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Base URL 对照表（最重要）
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Check>
+不同厂商 SDK 拼接路径的规则不同，**请务必按协议填写对应的 Base URL**：
+
+| 客户端 / 协议类型 | Base URL | 结尾是否带 `/v1` | 鉴权请求头 |
+| --- | --- | --- | --- |
+| **OpenAI SDK / Codex CLI / Cursor / Chatbox** | `https://api.stochedge.com/v1` | **带 `/v1`** | `Authorization: Bearer sk-...` |
+| **Anthropic SDK / Claude Code** | `https://api.stochedge.com` | **不带 `/v1`** | `x-api-key: sk-...` 或 `Authorization: Bearer sk-...` |
+| **Google Gemini SDK（`/v1beta`）** | `https://api.stochedge.com` | **不带 `/v1`** | `x-goog-api-key: sk-...` |
+
+<Warning>
+Anthropic 官方 SDK 与 Claude Code 会自动在 Base URL 后拼接 `/v1/messages`，Gemini SDK 会自动拼接 `/v1beta/models/...`。如果你填成了 `https://api.stochedge.com/v1`，实际路径会变成 `/v1/v1/messages` 并返回 `404`。
+</Warning>
+
+## 30 秒命令行测试
+
+替换下面的 `sk-你的密钥`，任选一种协议验证连通性：
+
+<CodeGroup>
+
+```bash Anthropic 原生（Claude）
+curl -sS https://api.stochedge.com/v1/messages \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: sk-你的密钥" \
+  -H "anthropic-version: 2023-06-01" \
+  -d '{
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "messages": [{"role": "user", "content": "用一句话介绍你自己"}]
+  }'
+```
+
+```bash OpenAI Responses（GPT）
+curl -sS https://api.stochedge.com/v1/responses \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer sk-你的密钥" \
+  -d '{
+    "model": "gpt-6.2-sol",
+    "max_output_tokens": 256,
+    "input": "用一句话介绍你自己"
+  }'
+```
+
+```bash OpenAI 兼容（全模型通用）
+curl -sS https://api.stochedge.com/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer sk-你的密钥" \
+  -d '{
+    "model": "gpt-6.1-terra",
+    "max_tokens": 256,
+    "messages": [{"role": "user", "content": "用一句话介绍你自己"}]
+  }'
+```
+
+```bash Gemini 原生（/v1beta）
+curl -sS "https://api.stochedge.com/v1beta/models/gemini-4-neon:generateContent" \
+  -H "Content-Type: application/json" \
+  -H "x-goog-api-key: sk-你的密钥" \
+  -d '{
+    "contents": [{"role": "user", "parts": [{"text": "用一句话介绍你自己"}]}]
+  }'
+```
+
+</CodeGroup>
+
+## 查询可用模型列表
+
+使用你的 API 密钥随时拉取当前密钥分组下可用的模型清单：
+
+```bash
+curl -sS https://api.stochedge.com/v1/models \
+  -H "Authorization: Bearer sk-你的密钥"
+```

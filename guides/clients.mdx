@@ -1,0 +1,62 @@
+---
+title: "Cursor / Cline / Cherry Studio"
+description: "在主流 AI IDE 插件与桌面聊天客户端中接入 StochEdge API。"
+---
+
+StochEdge 支持全部主流 AI IDE、编辑器插件与桌面客户端，统一使用正式高速入口 **`https://api.stochedge.com`**。
+
+<Tabs>
+  <Tab title="Cursor">
+    1. 打开 **Cursor Settings** → **Models**。
+    2. 向下滚动到 **API Keys** 区域：
+       - 打开 **Override OpenAI Base URL**，填入 `https://api.stochedge.com/v1`
+       - 在 **OpenAI API Key** 中填入你的 StochEdge `sk-...` 密钥，点击 **Verify** 开启开关。
+    3. 在上方模型列表点击 **+ Add Custom Model**，按需添加模型 ID（如 `claude-opus-5-6`、`claude-sonnet-5-6`、`gpt-6.2-sol`、`gemini-4-neon`）。
+
+    <Tip>
+      Cursor 自定义 OpenAI Base URL 会通过 `/v1/chat/completions` 调用全部模型；StochEdge 已验证支持通过该兼容接口直接调用 Claude、GPT 与 Gemini 全线模型（流式与非流式均支持）。
+    </Tip>
+  </Tab>
+
+  <Tab title="Cline / Roo Code">
+    在 VS Code 侧边栏打开 **Cline** 或 **Roo Code** → 点击右上角 **设置（齿轮）**：
+
+    - **调用 Claude（推荐选 Anthropic 原生，保住 Prompt Cache 与思考签名）**：
+      - **API Provider**：`Anthropic`
+      - **Use custom base URL**：勾选，填入 **`https://api.stochedge.com`**（不要加 `/v1`）
+      - **Anthropic API Key**：填入你的 `sk-...` 密钥
+      - **Model**：选择或输入 `claude-opus-5-6` / `claude-sonnet-5-6`
+
+    - **调用 GPT / 全模型兼容**：
+      - **API Provider**：`OpenAI Compatible`
+      - **Base URL**：**`https://api.stochedge.com/v1`**
+      - **API Key**：填入你的 `sk-...` 密钥（需 GPT 极速档时换用 `gpt-fast` 分组的密钥）
+      - **Model ID**：填入 `gpt-6.2-sol` / `gpt-6.3-astra` / `gemini-4-neon`
+  </Tab>
+
+  <Tab title="Cherry Studio">
+    1. 打开 **设置 → 模型服务**，点击底部 **添加**（或直接修改 OpenAI / Anthropic / Gemini 供应商）。
+    2. 按需配置对应协议（强烈建议三家分别走原生协议，以获得最完整的缓存与思考体验）：
+
+    | 供应商类型 | API 地址（Base URL） | API 密钥 | 推荐添加模型 |
+    | --- | --- | --- | --- |
+    | **Anthropic** | `https://api.stochedge.com` | `sk-...`（`default` 组） | `claude-opus-5-6`、`claude-sonnet-5-6`、`claude-fable-5-2`、`claude-haiku-5-5` |
+    | **OpenAI** | `https://api.stochedge.com/v1` | `sk-...`（`default` 或 `gpt-fast`） | `gpt-6.3-astra`、`gpt-6.2-sol`、`gpt-6.1-terra` |
+    | **Gemini** | `https://api.stochedge.com` | `sk-...`（`default` 组） | `gemini-4-carbon`、`gemini-4-neon`、`gemini-4-hydrogen` |
+
+    3. 点击 **管理 / 获取模型列表**，或手动输入模型 ID 后点 **检查** 即可开始对话。
+  </Tab>
+
+  <Tab title="Chatbox">
+    1. 打开 **设置 → 模型提供方**，选择 **添加自定义提供方**（或 **OpenAI API**）：
+       - **API 模式**：OpenAI API 兼容（或按厂商选 Claude / Gemini 原生）
+       - **API 域名**：`https://api.stochedge.com`（若版本未自动拼 `/v1`，请填 `https://api.stochedge.com/v1`）
+       - **API 密钥**：填入你的 `sk-...` 密钥
+    2. 添加需要使用的模型 ID（如 `claude-sonnet-5-6`、`gpt-6.2-sol`、`gemini-4-neon`）并保存。
+  </Tab>
+</Tabs>
+
+## 选原生协议还是 OpenAI 兼容协议？
+
+- **能走原生优先走原生**：Claude 走 Anthropic `/v1/messages`、GPT 走 OpenAI `/v1/responses`、Gemini 走 `/v1beta`，能 100% 保留缓存读写控制（`cache_control`）、思考签名（`signature` / `thoughtSignature`）和最新工具特性。
+- **客户端只支持 OpenAI 格式时**：直接填写 `https://api.stochedge.com/v1`，一把 `default` 分组密钥同样可以直接调用 Claude、GPT 和 Gemini 全部模型。

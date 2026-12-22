@@ -1,0 +1,98 @@
+---
+title: "Claude Code 接入指南"
+description: "在 Claude Code 中配置 StochEdge，获得原生思考签名透传与 95%+ Prompt Cache 命中率。"
+---
+
+StochEdge 对 **Claude Code** 提供全链路原生支持：完整透传原生 Anthropic `/v1/messages` 协议、CLI 请求头、自适应思考（Adaptive Thinking）加密签名与临时 Prompt Cache。
+
+## 快速配置
+
+<Steps>
+  <Step title="安装 Claude Code">
+    ```bash
+    npm install -g @anthropic-ai/claude-code
+    ```
+  </Step>
+  <Step title="准备 default 分组的 API 密钥">
+    在 [StochEdge 控制台](https://www.stochedge.com) 创建一把绑定 **`default`** 分组的密钥（`sk-...`）。
+  </Step>
+  <Step title="写入配置文件或环境变量">
+    任选以下一种方式配置（推荐写入 `~/.claude/settings.json`，所有终端持久生效）：
+
+    <Tabs>
+      <Tab title="settings.json（推荐）">
+        编辑 `~/.claude/settings.json`（Windows 为 `%USERPROFILE%\.claude\settings.json`）：
+
+        ```json
+        {
+          "env": {
+            "ANTHROPIC_BASE_URL": "https://api.stochedge.com",
+            "ANTHROPIC_AUTH_TOKEN": "sk-你的密钥",
+            "ANTHROPIC_MODEL": "claude-opus-5-6",
+            "ANTHROPIC_SMALL_FAST_MODEL": "claude-haiku-5-5"
+          }
+        }
+        ```
+      </Tab>
+      <Tab title="macOS / Linux Shell">
+        写入 `~/.zshrc` 或 `~/.bashrc` 后执行 `source ~/.zshrc`：
+
+        ```bash
+        export ANTHROPIC_BASE_URL="https://api.stochedge.com"
+        export ANTHROPIC_AUTH_TOKEN="sk-你的密钥"
+        ```
+      </Tab>
+      <Tab title="Windows PowerShell">
+        ```powershell
+        [System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", "https://api.stochedge.com", "User")
+        [System.Environment]::SetEnvironmentVariable("ANTHROPIC_AUTH_TOKEN", "sk-你的密钥", "User")
+        ```
+        重新打开终端窗口即可生效。
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+<Warning>
+`ANTHROPIC_BASE_URL` 必须填写 `https://api.stochedge.com`（**不要加 `/v1`，不要留结尾斜杠 `/`**）。如果之前设置过旧的 `ANTHROPIC_API_KEY` 环境变量，建议清除避免鉴权头冲突。
+</Warning>
+
+## 启动与模型切换
+
+在项目根目录直接运行：
+
+```bash
+claude
+```
+
+进入交互会话后，可随时用 `/model` 切换型号：
+
+| 推荐场景 | 模型 ID | 站内单价（入 / 出 / 1M） | 缓存读倍率 |
+| --- | --- | --- | --- |
+| **主力复杂架构与重度重构** | `claude-opus-5-6` | `$1.3732` / `$6.8660` | `0.05×`（省 95%） |
+| **日常全能编码与高性价比** | `claude-sonnet-5-6` | `$0.6866` / `$3.4330` | `0.05×`（省 95%） |
+| **旗舰超高难度深度推理** | `claude-fable-5-2` | `$2.7462` / `$13.7310` | `0.025×`（省 97.5%） |
+| **轻量检索、子任务与快速摘要** | `claude-haiku-5-5` | `$0.0344` / `$0.1720` | `0.10×`（省 90%） |
+
+> 同时兼容 `claude-opus-5-5`、`claude-sonnet-5-5` 与 `claude-fable-5-1`。完整价目表见 [模型目录、计费与缓存](/reference/pricing)。
+
+## 思考模式与 Prompt Cache 最佳实践
+
+### 1. 深度思考（Thinking）原生透传
+- 在 Claude Code 中可以直接使用内置思考开关，多轮工具调用返回的加密 `signature` 会原样回传，**不会出现签名报错或中途断片**。
+- 如你通过代码直调 `claude-opus-5-6`，请使用新版自适应思考参数：
+
+```json
+{
+  "thinking": { "type": "adaptive" },
+  "output_config": { "effort": "high" }
+}
+```
+
+### 2. 保持 95%+ 缓存命中率
+- **同一任务尽量在同一会话里连续推进**：Claude 的 5 分钟临时缓存每次命中会自动续期，后续轮次代码库前缀均按 **`0.05×`（Fable 为 `0.025×`）** 计费。
+- **适时使用 `/compact`**：切换全新无关任务时压缩或新开会话，避免无关历史占用输入 Token。
+
+<Tip>
+StochEdge 开启了按最坏情况的防透支预占机制。重度使用 Claude Code 或并行子任务时，建议账户保持 `$2` 以上余额，避免大上下文并发触发 `403` 预占不足提示。
+</Tip>

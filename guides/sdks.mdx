@@ -1,0 +1,183 @@
+---
+title: "官方 SDK 代码示例"
+description: "使用 Anthropic、OpenAI 与 Google Gemini 官方 Python / Node.js SDK 接入 StochEdge。"
+---
+
+只需在官方 SDK 初始化时替换 `base_url` 与 `api_key`，即可无缝切换到 StochEdge，无需修改业务代码。
+
+## Anthropic SDK（Claude 原生 `/v1/messages`）
+
+支持流式输出、自适应思考（`thinking: { type: "adaptive" }`）与 Prompt Cache（`cache_control: { type: "ephemeral" }`）。
+
+<CodeGroup>
+
+```python Python
+import anthropic
+
+client = anthropic.Anthropic(
+    api_key="sk-你的密钥",
+    base_url="https://api.stochedge.com",  # 注意：不要带 /v1
+)
+
+with client.messages.stream(
+    model="claude-opus-5-6",
+    max_tokens=4096,
+    thinking={"type": "adaptive"},
+    output_config={"effort": "medium"},
+    system=[
+        {
+            "type": "text",
+            "text": "你是一名资深后端架构师。",
+            "cache_control": {"type": "ephemeral"},
+        }
+    ],
+    messages=[{"role": "user", "content": "请简述分布式锁 Fencing Token 的作用。"}],
+) as stream:
+    for text in stream.text_stream:
+        print(text, end="", flush=True)
+```
+
+```typescript Node.js / TypeScript
+import Anthropic from '@anthropic-ai/sdk';
+
+const client = new Anthropic({
+  apiKey: 'sk-你的密钥',
+  baseURL: 'https://api.stochedge.com', // 注意：不要带 /v1
+});
+
+const stream = client.messages.stream({
+  model: 'claude-sonnet-5-6',
+  max_tokens: 2048,
+  messages: [{ role: 'user', content: '用三句话总结 HTTP/3 的优势。' }],
+});
+
+for await (const event of stream) {
+  if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+    process.stdout.write(event.delta.text);
+  }
+}
+```
+
+</CodeGroup>
+
+## OpenAI SDK（`/v1/responses` 与 `/v1/chat/completions`）
+
+推荐 GPT 6.x 系列优先使用新版 **`responses.create`** 接口；旧项目也可继续使用 `chat.completions.create`（同时兼容调用 Claude 与 Gemini）。
+
+<CodeGroup>
+
+```python Python (Responses API)
+from openai import OpenAI
+
+client = OpenAI(
+    api_key="sk-你的密钥",
+    base_url="https://api.stochedge.com/v1",  # 注意：带 /v1
+)
+
+stream = client.responses.create(
+    model="gpt-6.2-sol",
+    instructions="You are a concise engineering assistant.",
+    input="对比 TCP 与 QUIC 在弱网环境下的核心差异。",
+    max_output_tokens=1024,
+    stream=True,
+)
+
+for event in stream:
+    if event.type == "response.output_text.delta":
+        print(event.delta, end="", flush=True)
+```
+
+```python Python (Chat Completions)
+from openai import OpenAI
+
+client = OpenAI(
+    api_key="sk-你的密钥",
+    base_url="https://api.stochedge.com/v1",
+)
+
+stream = client.chat.completions.create(
+    model="claude-sonnet-5-6",  # 兼容接口同样可直接填 Claude / Gemini 模型
+    max_tokens=1024,
+    stream=True,
+    messages=[{"role": "user", "content": "解释 Go 中 context.WithCancel 的常见误区。"}],
+)
+
+for chunk in stream:
+    delta = chunk.choices[0].delta.content
+    if delta:
+        print(delta, end="", flush=True)
+```
+
+```typescript Node.js / TypeScript
+import OpenAI from 'openai';
+
+const client = new OpenAI({
+  apiKey: 'sk-你的密钥',
+  baseURL: 'https://api.stochedge.com/v1',
+});
+
+const stream = await client.responses.create({
+  model: 'gpt-6.2-sol',
+  input: '用 TypeScript 写一个带超时的 fetch 封装函数。',
+  max_output_tokens: 1024,
+  stream: true,
+});
+
+for await (const event of stream) {
+  if (event.type === 'response.output_text.delta') {
+    process.stdout.write(event.delta);
+  }
+}
+```
+
+</CodeGroup>
+
+## Google Gemini SDK（原生 `/v1beta`）
+
+使用官方 `google-genai` SDK，通过 `http_options.base_url` 指向 `https://api.stochedge.com`（不带 `/v1`）。
+
+<CodeGroup>
+
+```python Python (google-genai)
+from google import genai
+from google.genai import types
+
+client = genai.Client(
+    api_key="sk-你的密钥",
+    http_options=types.HttpOptions(base_url="https://api.stochedge.com"),
+)
+
+response = client.models.generate_content_stream(
+    model="gemini-4-neon",
+    contents="用中文简述布隆过滤器的原理与误判率来源。",
+    config=types.GenerateContentConfig(max_output_tokens=1024),
+)
+
+for chunk in response:
+    if chunk.text:
+        print(chunk.text, end="", flush=True)
+```
+
+```typescript Node.js (@google/genai)
+import { GoogleGenAI } from '@google/genai';
+
+const ai = new GoogleGenAI({
+  apiKey: 'sk-你的密钥',
+  httpOptions: { baseUrl: 'https://api.stochedge.com' },
+});
+
+const stream = await ai.models.generateContentStream({
+  model: 'gemini-4-neon',
+  contents: '用中文简述 Raft 协议中 Term 的作用。',
+});
+
+for await (const chunk of stream) {
+  if (chunk.text) process.stdout.write(chunk.text);
+}
+```
+
+</CodeGroup>
+
+<Tip>
+生产环境建议始终开启 `stream: true`，并在请求中显式指定合理的 `max_tokens` / `max_output_tokens`（如 `2048` 或 `4096`），既能提升首字体感，也能避免防透支预占按模型默认最大输出上限临时锁定过高余额。
+</Tip>

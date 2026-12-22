@@ -1,0 +1,111 @@
+---
+title: "Codex CLI / OpenCode"
+description: "在 Codex CLI 与 OpenCode 中接入 StochEdge GPT 6.x 原生 /v1/responses 接口，灵活切换标准档与极速档。"
+---
+
+StochEdge 完整支持 OpenAI 原生 **`/v1/responses`** 协议及 Codex CLI 会话头透传，多轮编码实测缓存命中率可达 **99%+**，并提供 **标准档（`default`）** 与 **极速档（`gpt-fast`）** 两档可选。
+
+## 标准档 vs 极速档
+
+两档使用**完全相同的模型名称**（如 `gpt-6.2-sol`、`gpt-6.3-astra`），通过**密钥绑定的分组**自动隔离，Codex CLI 不会因自定义模型后缀报错：
+
+| 档位 | 密钥分组 | `service_tier` | 价格倍率 | 适合场景 |
+| --- | --- | --- | --- | --- |
+| **GPT 标准档** | `default` | 强制 `default` | `1.0×`（例：`gpt-6.2-sol` `$0.1492 / $0.7460`） | 日常编码、性价比优先、一把 Key 同时混用 Claude / Gemini |
+| **GPT 极速档** | `gpt-fast` | `ultrafast` | `1.4×`（例：`gpt-6.2-sol` `$0.2089 / $1.0444`） | 对输出速度极其敏感的实时编码与多 Agent 并行（实测提速约 2–3.7×） |
+
+<Tip>
+只需在控制台新建一把分组选择 **`gpt-fast`** 的 API 密钥并替换配置中的密钥即可切到极速档，模型名和 Base URL 完全不用改。
+</Tip>
+
+## Codex CLI 接入配置
+
+<Steps>
+  <Step title="安装 Codex CLI">
+    ```bash
+    npm install -g @openai/codex
+    ```
+  </Step>
+  <Step title="配置 ~/.codex/config.toml">
+    创建或编辑 `~/.codex/config.toml`：
+
+    ```toml
+    model_provider = "stochedge"
+    model = "gpt-6.2-sol"
+    model_reasoning_effort = "medium"
+
+    [model_providers.stochedge]
+    name = "StochEdge"
+    base_url = "https://api.stochedge.com/v1"
+    env_key = "STOCHEDGE_API_KEY"
+    wire_api = "responses"
+    ```
+  </Step>
+  <Step title="设置密钥环境变量并启动">
+    <Tabs>
+      <Tab title="macOS / Linux">
+        ```bash
+        export STOCHEDGE_API_KEY="sk-你的密钥"
+        codex
+        ```
+      </Tab>
+      <Tab title="Windows PowerShell">
+        ```powershell
+        $env:STOCHEDGE_API_KEY = "sk-你的密钥"
+        codex
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## OpenCode 接入配置
+
+在 `~/.config/opencode/opencode.json`（或项目内 `opencode.json`）中添加 StochEdge Provider：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "stochedge-openai": {
+      "npm": "@ai-sdk/openai",
+      "name": "StochEdge GPT",
+      "options": {
+        "baseURL": "https://api.stochedge.com/v1",
+        "apiKey": "{env:STOCHEDGE_API_KEY}"
+      },
+      "models": {
+        "gpt-6.3-astra": { "name": "GPT-6.3 Astra" },
+        "gpt-6.2-sol": { "name": "GPT-6.2 Sol" },
+        "gpt-6.1-terra": { "name": "GPT-6.1 Terra" }
+      }
+    },
+    "stochedge-anthropic": {
+      "npm": "@ai-sdk/anthropic",
+      "name": "StochEdge Claude",
+      "options": {
+        "baseURL": "https://api.stochedge.com/v1",
+        "apiKey": "{env:STOCHEDGE_API_KEY}"
+      },
+      "models": {
+        "claude-opus-5-6": { "name": "Claude Opus 5.6" },
+        "claude-sonnet-5-6": { "name": "Claude Sonnet 5.6" },
+        "claude-fable-5-2": { "name": "Claude Fable 5.2" }
+      }
+    }
+  }
+}
+```
+
+<Note>
+Vercel AI SDK（`@ai-sdk/anthropic`）在内部默认把 `/messages` 拼到 `baseURL` 后面，因此 OpenCode 中 `@ai-sdk/anthropic` 需写 `https://api.stochedge.com/v1`；而官方 `@anthropic-ai/sdk` 与 Claude Code 会自己拼 `/v1/messages`，故填 `https://api.stochedge.com`。
+</Note>
+
+## GPT 6.x 可用型号速查
+
+| 模型 ID | 定位 | 标准档单价（入 / 出 / 1M） | 极速档单价（入 / 出 / 1M） | 缓存读倍率 |
+| --- | --- | --- | --- | --- |
+| `gpt-6.3-astra` | 旗舰高难推理与复杂架构 | `$0.5970` / `$2.9850` | `$0.8358` / `$4.1790` | `0.05×` |
+| `gpt-6.2-astra` | 高级推理与长代码工程 | `$0.5970` / `$2.9850` | `$0.8358` / `$4.1790` | `0.05×` |
+| `gpt-6.2-sol` | 主力均衡编码（推荐默认） | `$0.1492` / `$0.7460` | `$0.2089` / `$1.0444` | `0.05×` |
+| `gpt-6.1-terra` | 超快轻量补全与脚本任务 | `$0.0746` / `$0.3730` | `$0.1044` / `$0.5222` | `0.05×` |
