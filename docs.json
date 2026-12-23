@@ -98,7 +98,7 @@
     ],
     "primary": {
       "type": "button",
-      "label": "前往控制台",
+      "label": "控制台",
       "href": "https://www.stochedge.com"
     }
   },

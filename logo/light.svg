@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="152" height="32" viewBox="0 0 152 32" fill="none">
-  <rect width="32" height="32" rx="9" fill="#0C0A09"/>
-  <path d="M8 21.33l5.33-5.33 3.34 2.67L24 10.67" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="24" cy="10.67" r="2.5" fill="#8EA2F2"/>
-  <text x="41" y="21.5" fill="#0C0A09" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="700" letter-spacing="-0.025em">StochEdge</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="22" viewBox="0 0 144 22" fill="none">
+  <rect x="0" y="1" width="20" height="20" rx="5.5" fill="#0C0A09"/>
+  <path d="M5 14.3l3.3-3.3 2.1 1.7 4.6-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="15" cy="7.7" r="1.6" fill="#8EA2F2"/>
+  <text x="29" y="15.8" fill="#0C0A09" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" letter-spacing="-0.025em">StochEdge</text>
+  <text x="108" y="15.8" fill="#78716C" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" letter-spacing="-0.01em">Docs</text>
 </svg>

@@ -1,0 +1,30 @@
+/* 精修右上角控制台按钮质感（与 www.stochedge.com 极简深黑胶囊按钮对齐）与侧边栏呼吸感 */
+#topbar-cta-button a,
+header a[href="https://www.stochedge.com"]:not(:has(img)):not(:has(svg)) {
+  background-color: #0c0a09 !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+  padding: 0.35rem 0.9rem !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+  box-shadow: none !important;
+  transition: opacity 0.15s ease;
+}
+
+#topbar-cta-button a:hover,
+header a[href="https://www.stochedge.com"]:not(:has(img)):not(:has(svg)):hover {
+  opacity: 0.86;
+}
+
+.dark #topbar-cta-button a,
+.dark header a[href="https://www.stochedge.com"]:not(:has(img)):not(:has(svg)) {
+  background-color: #fafafa !important;
+  color: #0c0a09 !important;
+}
+
+/* 左侧锚点项增加一点呼吸感 */
+#sidebar ul li a {
+  padding-top: 0.42rem;
+  padding-bottom: 0.42rem;
+}
