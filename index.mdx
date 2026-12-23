@@ -1,44 +1,64 @@
 ---
-title: "文档概览"
-description: "一把 API Key 原生直通 Claude 5.6、GPT 6.x 与 Gemini 4，完整透传 Prompt Cache、深度思考签名与超长流式推理。"
+title: "欢迎使用 StochEdge"
+sidebarTitle: "概览"
+description: "一把 API Key 原生直通 Claude 5.6、GPT 6.x 与 Gemini 4——完整透传 Prompt Cache、深度思考签名与超长流式推理。"
 ---
 
-StochEdge 是面向重度 AI 开发者与生产应用的大模型 API 网关。使用同一把 API Key，即可通过原生协议直通 **Anthropic Claude**、**OpenAI GPT** 与 **Google Gemini** 全线主力模型。
-
-## 快速入口
-
 <CardGroup cols={2}>
-  <Card title="3 分钟快速开始" icon="bolt" href="/quickstart">
-    注册充值、创建 API 密钥、核对三家协议 Base URL，立即跑通第一条请求。
+  <Card title="3 分钟快速开始" icon="bolt" color="#3B5BDB" href="/quickstart" horizontal>
+    注册充值、获取 API Key 并核对三家协议 Base URL，立即跑通第一条请求。
   </Card>
-  <Card title="Claude Code 接入" icon="terminal" href="/guides/claude-code">
-    原生 `/v1/messages` 透传，支持自适应思考签名回传与 95%+ 缓存命中。
-  </Card>
-  <Card title="Codex CLI / OpenCode" icon="microchip" href="/guides/codex-cli">
-    原生 `/v1/responses` 协议，一键切换 `default` 标准档与 `gpt-fast` 极速档。
-  </Card>
-  <Card title="Cursor / Cline / Cherry Studio" icon="layer-group" href="/guides/clients">
-    主流 AI IDE 插件与桌面聊天客户端配置清单，照抄即用。
-  </Card>
-  <Card title="官方 SDK 代码示例" icon="code" href="/guides/sdks">
-    Anthropic、OpenAI 与 Google Gemini 官方 Python / Node.js SDK 无缝替换。
-  </Card>
-  <Card title="模型目录、计费与缓存" icon="coins" href="/reference/pricing">
-    查看 14 款正式模型透明美元单价、0.025×–0.05× 缓存读倍率与防透支预占规则。
+  <Card title="API 参考与在线调试台" icon="square-terminal" color="#059669" href="/api-reference/introduction" horizontal>
+    直接在浏览器中填入你的 API Key 实测 Claude、GPT 与 Gemini 原生接口。
   </Card>
 </CardGroup>
 
-## API 接入地址一览
+## 选择你的接入场景
 
-所有模型请求均走独立高速入口 `api.stochedge.com`，请严格按对应协议填写 Base URL：
+<CardGroup cols={3}>
+  <Card title="Claude Code" icon="terminal" color="#D97706" href="/guides/claude-code">
+    原生 `/v1/messages` 透传，支持自适应思考签名回传与 **95%+** 缓存命中。
+  </Card>
+  <Card title="Codex CLI / OpenCode" icon="microchip" color="#2563EB" href="/guides/codex-cli">
+    原生 `/v1/responses` 协议，支持 `default` 标准档与 `gpt-fast` 极速档切换。
+  </Card>
+  <Card title="IDE 与桌面客户端" icon="layer-group" color="#7C3AED" href="/guides/clients">
+    Cursor、Cline、Roo Code、Cherry Studio 与 Chatbox 照抄即用配置。
+  </Card>
+  <Card title="官方 SDK 接入" icon="code" color="#0891B2" href="/guides/sdks">
+    Python / Node.js 官方 Anthropic、OpenAI 与 Google GenAI SDK 零侵入替换。
+  </Card>
+  <Card title="模型目录与计费" icon="coins" color="#EA580C" href="/reference/pricing">
+    14 款主力模型透明美元单价，缓存读低至 **`0.025×`–`0.05×`**。
+  </Card>
+  <Card title="常见报错与排查" icon="life-ring" color="#4B5563" href="/reference/faq">
+    HTTP 400 / 401 / 403 / 404 / 429 速查手册与预占说明。
+  </Card>
+</CardGroup>
 
-| 协议 / 工具 | Base URL | 鉴权方式 | 注意事项 |
+## 一图看懂接入链路
+
+```mermaid
+flowchart LR
+    A["Claude Code / Codex CLI<br/>Cursor / 官方 SDK"] -->|"一把 API Key<br/>原生协议直连"| B["api.stochedge.com<br/>零缓冲 SSE · 粘性缓存 · 防透支"]
+    B -->|"/v1/messages"| C["Anthropic Claude 5.6 / Fable"]
+    B -->|"/v1/responses"| D["OpenAI GPT 6.x 标准 / 极速"]
+    B -->|"/v1beta"| E["Google Gemini 4"]
+```
+
+## Base URL 速查
+
+| 协议类型 | 典型客户端 | Base URL | 鉴权请求头 |
 | --- | --- | --- | --- |
-| **OpenAI 协议**（Codex / Cursor / 全模型兼容） | `https://api.stochedge.com/v1` | `Authorization: Bearer sk-...` | 结尾**带 `/v1`**，支持 `/responses` 与 `/chat/completions` |
-| **Anthropic 原生**（Claude Code / Anthropic SDK） | `https://api.stochedge.com` | `x-api-key: sk-...` | 结尾**不带 `/v1`**，SDK 自动拼 `/v1/messages` |
-| **Google Gemini 原生**（`google-genai` SDK） | `https://api.stochedge.com` | `x-goog-api-key: sk-...` | 结尾**不带 `/v1`**，SDK 自动拼 `/v1beta/...` |
+| **OpenAI 协议** | Codex CLI、Cursor、OpenAI SDK、全模型兼容 | `https://api.stochedge.com/v1` | `Authorization: Bearer sk-...` |
+| **Anthropic 原生** | Claude Code、Anthropic SDK、Cline | `https://api.stochedge.com` | `x-api-key: sk-...` |
+| **Google Gemini 原生** | `google-genai` SDK、Cherry Studio | `https://api.stochedge.com` | `x-goog-api-key: sk-...` |
 
-## 30 秒调用体验
+<Warning>
+Anthropic 与 Gemini 原生协议的 Base URL 结尾**不要加 `/v1`**（SDK 会自动拼接 `/v1/messages` 或 `/v1beta/...`）；只有 OpenAI 协议才带 `/v1`。
+</Warning>
+
+## 30 秒开跑示例
 
 <CodeGroup>
 
@@ -63,7 +83,7 @@ env_key = "STOCHEDGE_API_KEY"
 wire_api = "responses"
 ```
 
-```bash cURL 实测
+```bash cURL 快速验证
 curl -sS https://api.stochedge.com/v1/messages \
   -H "Content-Type: application/json" \
   -H "x-api-key: sk-你的密钥" \
@@ -76,10 +96,3 @@ curl -sS https://api.stochedge.com/v1/messages \
 ```
 
 </CodeGroup>
-
-## 核心特性
-
-- **原生协议零损透传**：完整支持 Anthropic `/v1/messages`、OpenAI `/v1/responses`、Gemini `/v1beta` 与通用 `/v1/chat/completions`，完整保留工具调用与思考签名。
-- **高命中 Prompt Cache**：主力集群粘性路由，Claude Code 与 Codex CLI 多轮编码实测缓存命中率稳定在 **93%–99%**，缓存读低至 `0.025×`–`0.05×`。
-- **超长深度思考不断连**：专用独立 API 入口突破传统 100 秒超时瓶颈，全链路 SSE 零缓冲逐块下发。
-- **透明美元实时对账**：控制台可查逐笔输入、输出、思考与缓存 Token 明细；遇到问题可随时查阅 [常见报错与排查](/reference/faq)。

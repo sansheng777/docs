@@ -13,6 +13,10 @@
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
   },
+  "banner": {
+    "content": "全线支持 Claude 5.6、GPT 6.x（标准 / 极速双档）与 Gemini 4 原生协议，缓存读低至 0.025× → [查看模型与计费](/reference/pricing)",
+    "dismissible": true
+  },
   "navbar": {
     "links": [
       {
@@ -40,10 +44,17 @@
       "mcp"
     ]
   },
+  "api": {
+    "openapi": "/openapi.json",
+    "playground": {
+      "display": "interactive"
+    }
+  },
   "navigation": {
     "tabs": [
       {
         "tab": "开发文档",
+        "icon": "book-open",
         "groups": [
           {
             "group": "开始使用",
@@ -69,12 +80,35 @@
         ]
       },
       {
-        "tab": "模型与计费",
+        "tab": "API 参考",
+        "icon": "square-terminal",
         "groups": [
           {
-            "group": "定价与缓存",
+            "group": "开始",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "接口端点",
+            "openapi": "/openapi.json"
+          }
+        ]
+      },
+      {
+        "tab": "模型与动态",
+        "icon": "sparkles",
+        "groups": [
+          {
+            "group": "价格与缓存",
             "pages": [
               "reference/pricing"
+            ]
+          },
+          {
+            "group": "产品动态",
+            "pages": [
+              "changelog"
             ]
           },
           {
@@ -96,7 +130,7 @@
         {
           "anchor": "实时模型价格",
           "href": "https://www.stochedge.com/models",
-          "icon": "sparkles"
+          "icon": "coins"
         }
       ]
     }

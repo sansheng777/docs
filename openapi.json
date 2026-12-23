@@ -1,0 +1,379 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StochEdge API",
+    "version": "1.0.0",
+    "description": "StochEdge 统一大模型 API 网关：原生支持 Anthropic Messages、OpenAI Responses / Chat Completions 与 Google Gemini v1beta 协议。"
+  },
+  "servers": [
+    {
+      "url": "https://api.stochedge.com",
+      "description": "StochEdge 正式高速 API 入口"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "在 StochEdge 控制台创建的 API 密钥（sk-...）"
+      },
+      "anthropicKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Anthropic 原生协议鉴权头（sk-...）"
+      },
+      "geminiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-goog-api-key",
+        "description": "Google Gemini 原生协议鉴权头（sk-...）"
+      }
+    }
+  },
+  "tags": [
+    { "name": "Anthropic 原生", "description": "Claude 系列原生 Messages 接口（支持缓存与自适应思考签名）" },
+    { "name": "OpenAI 协议", "description": "GPT 6.x 原生 Responses 接口与全模型通用 Chat Completions 接口" },
+    { "name": "Google Gemini 原生", "description": "Gemini 4 系列原生 v1beta 接口（支持 thoughtSignature）" },
+    { "name": "模型与余额查询", "description": "使用 API 密钥查询可用模型列表与余额状态" }
+  ],
+  "paths": {
+    "/v1/messages": {
+      "post": {
+        "operationId": "createClaudeMessage",
+        "tags": ["Anthropic 原生"],
+        "summary": "创建 Claude 对话消息",
+        "description": "Anthropic 原生 Messages 接口，完整透传 `cache_control: { type: \"ephemeral\" }`、工具调用与 `thinking: { type: \"adaptive\" }` 加密签名。建议客户端始终开启 `stream: true`。",
+        "security": [{ "anthropicKey": [] }, { "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "anthropic-version",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "2023-06-01" },
+            "description": "Anthropic 协议版本号，固定填写 `2023-06-01`"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model", "max_tokens", "messages"],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "claude-opus-5-6",
+                      "claude-sonnet-5-6",
+                      "claude-fable-5-2",
+                      "claude-fable-5-1",
+                      "claude-opus-5-5",
+                      "claude-sonnet-5-5",
+                      "claude-haiku-5-5"
+                    ],
+                    "default": "claude-sonnet-5-6",
+                    "description": "要调用的 Claude 模型 ID"
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "default": 1024,
+                    "description": "最大输出 Token 数（建议显式填写合理值以降低预占）"
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "是否开启 SSE 实时流式推送"
+                  },
+                  "thinking": {
+                    "type": "object",
+                    "description": "开启自适应深度思考（推荐 `{\"type\": \"adaptive\"}`）",
+                    "properties": {
+                      "type": { "type": "string", "enum": ["adaptive"] }
+                    }
+                  },
+                  "system": {
+                    "type": "string",
+                    "description": "系统提示词（也支持带 `cache_control` 的数组块格式）"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "description": "多轮对话消息数组",
+                    "items": {
+                      "type": "object",
+                      "required": ["role", "content"],
+                      "properties": {
+                        "role": { "type": "string", "enum": ["user", "assistant"] },
+                        "content": { "type": "string" }
+                      }
+                    },
+                    "example": [
+                      { "role": "user", "content": "用两句话说明分布式锁中 Fencing Token 的作用。" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功，返回 Claude 原生消息与 Token / 缓存明细",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "msg_01StochEdgeExample",
+                  "type": "message",
+                  "role": "assistant",
+                  "model": "claude-sonnet-5-6",
+                  "content": [{ "type": "text", "text": "Fencing Token 是一个严格单调递增的租约版本号..." }],
+                  "stop_reason": "end_turn",
+                  "usage": {
+                    "input_tokens": 24,
+                    "cache_creation_input_tokens": 0,
+                    "cache_read_input_tokens": 0,
+                    "output_tokens": 68
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "参数错误或触发内容安全合规拦截" },
+          "401": { "description": "API 密钥无效、已停用或已过期" },
+          "403": { "description": "账户余额不足以覆盖本次请求的最大可能费用预占" }
+        }
+      }
+    },
+    "/v1/responses": {
+      "post": {
+        "operationId": "createOpenAIResponse",
+        "tags": ["OpenAI 协议"],
+        "summary": "创建 OpenAI Responses 推理",
+        "description": "GPT 6.x 与 Codex CLI 推荐使用的原生 Responses 接口。`default` 分组密钥自动锁定标准档（`service_tier: \"default\"`）；使用 `gpt-fast` 分组密钥可开启 Ultrafast 极速档。",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model", "input"],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "enum": ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra"],
+                    "default": "gpt-6.2-sol",
+                    "description": "要调用的 GPT 6.x 模型 ID"
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "default": "You are a concise engineering assistant.",
+                    "description": "简短系统指令（长上下文前缀建议放在 `input` 开头以获得 99%+ 缓存命中）"
+                  },
+                  "input": {
+                    "type": "string",
+                    "default": "简明对比 HTTP/2 与 HTTP/3 的核心差异。",
+                    "description": "用户输入文本或结构化消息数组"
+                  },
+                  "max_output_tokens": {
+                    "type": "integer",
+                    "default": 512,
+                    "description": "最大输出 Token 数（含推理 Token）"
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "是否开启 SSE 流式输出"
+                  },
+                  "prompt_cache_key": {
+                    "type": "string",
+                    "description": "可选：固定会话缓存键以提升多轮前缀缓存命中率"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功，返回 Responses 对象与用量统计",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "resp_01StochEdgeExample",
+                  "status": "completed",
+                  "model": "gpt-6.2-sol",
+                  "service_tier": "default",
+                  "usage": {
+                    "input_tokens": 28,
+                    "input_tokens_details": { "cached_tokens": 0 },
+                    "output_tokens": 142,
+                    "output_tokens_details": { "reasoning_tokens": 48 }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "API 密钥无效" },
+          "403": { "description": "余额不足" }
+        }
+      }
+    },
+    "/v1/chat/completions": {
+      "post": {
+        "operationId": "createChatCompletion",
+        "tags": ["OpenAI 协议"],
+        "summary": "通用对话补全（全模型兼容）",
+        "description": "标准 OpenAI Chat Completions 兼容接口，支持使用同一把 `default` 分组密钥调用 GPT、Claude 与 Gemini 全部模型（适合 Cursor 及各类兼容客户端）。",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model", "messages"],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "default": "gpt-6.1-terra",
+                    "description": "支持填任意已开放的 GPT / Claude / Gemini 模型 ID"
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "default": 512
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["role", "content"],
+                      "properties": {
+                        "role": { "type": "string", "enum": ["system", "user", "assistant"] },
+                        "content": { "type": "string" }
+                      }
+                    },
+                    "example": [
+                      { "role": "user", "content": "解释 Linux 中 SIGTERM 与 SIGKILL 的区别。" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "返回标准 OpenAI Chat Completion 对象" },
+          "401": { "description": "API 密钥无效" }
+        }
+      }
+    },
+    "/v1beta/models/{model}:generateContent": {
+      "post": {
+        "operationId": "generateGeminiContent",
+        "tags": ["Google Gemini 原生"],
+        "summary": "调用 Gemini 原生生成接口",
+        "description": "Google Gemini 原生 `/v1beta` 接口，完整保留原生 `thoughtSignature` 与隐式前缀缓存（流式版本路径为 `:streamGenerateContent?alt=sse`）。",
+        "security": [{ "geminiKey": [] }],
+        "parameters": [
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"],
+              "default": "gemini-4-neon"
+            },
+            "description": "Gemini 4 模型 ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["contents"],
+                "properties": {
+                  "contents": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": { "type": "string", "default": "user" },
+                        "parts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": { "text": { "type": "string" } }
+                          }
+                        }
+                      }
+                    },
+                    "example": [
+                      { "role": "user", "parts": [{ "text": "一句话解释布隆过滤器的核心原理。" }] }
+                    ]
+                  },
+                  "generationConfig": {
+                    "type": "object",
+                    "properties": {
+                      "maxOutputTokens": { "type": "integer", "default": 512 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "返回 Gemini 原生 GenerateContentResponse 与 usageMetadata" }
+        }
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "operationId": "listModels",
+        "tags": ["模型与余额查询"],
+        "summary": "列出当前密钥可用模型",
+        "description": "返回当前 API 密钥所属分组下全部已开放的模型 ID 列表。",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "模型列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "list",
+                  "data": [
+                    { "id": "claude-opus-5-6", "object": "model" },
+                    { "id": "gpt-6.2-sol", "object": "model" },
+                    { "id": "gemini-4-neon", "object": "model" }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usage/token/": {
+      "get": {
+        "operationId": "getTokenUsage",
+        "tags": ["模型与余额查询"],
+        "summary": "查询当前密钥所属账户余额",
+        "description": "使用 API 密钥直接查询当前可用额度与已用额度，方便第三方客户端与监控脚本集成。",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "返回账户与令牌额度摘要" }
+        }
+      }
+    }
+  }
+}

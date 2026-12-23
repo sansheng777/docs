@@ -1,0 +1,18 @@
+---
+title: "更新日志"
+description: "StochEdge 平台模型上新、性能升级与协议能力更新记录。"
+---
+
+<Update label="2026 年 12 月" description="全线模型与极速档上线">
+  ### 14 款主力闭源模型全线开放
+
+  - **Anthropic Claude 系列**：正式开放 `claude-opus-5-6`、`claude-sonnet-5-6`、`claude-fable-5-2`、`claude-fable-5-1`、`claude-opus-5-5`、`claude-sonnet-5-5`、`claude-haiku-5-5`，全线支持原生 `/v1/messages`、自适应思考签名回传与 `0.025×`–`0.10×` 缓存读折扣。
+  - **OpenAI GPT 6.x 双档架构**：上线 `gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-6.1-terra`；新增 **`gpt-fast` 极速档（1.4×）**，与 `default` 标准档按密钥分组隔离，原模型名直通 Codex CLI。
+  - **Google Gemini 4 系列**：开放 `gemini-4-carbon`、`gemini-4-neon`、`gemini-4-hydrogen`，原生支持 `/v1beta` 与 `thoughtSignature` 透传。
+
+  ### 网关体验与基础设施升级
+
+  - **独立高速 API 入口 `api.stochedge.com`**：突破传统 100 秒超时瓶颈，实测支持 3 分钟以上深度思考与零缓冲 SSE 逐块推送。
+  - **模型广场新增 Prompt Cache 价目展示**：卡片与详情页直观展示缓存读单价、倍率及节省比例。
+  - **高可用多级故障转移**：支持多路主备自动切换，并保留防透支精确预占与中途取消自动退费机制。
+</Update>

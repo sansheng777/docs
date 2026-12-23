@@ -1,0 +1,27 @@
+---
+title: "API 概览"
+description: "StochEdge 统一 API 入口、鉴权方式、请求号追踪与在线调试台使用说明。"
+---
+
+StochEdge 提供统一的高速公网 API 入口 **`https://api.stochedge.com`**，原生兼容三家主流协议，所有接口均支持直接在本页右侧的 **交互式调试台（Playground）** 填入你的 `sk-...` 密钥发起真实测试。
+
+## 鉴权方式
+
+按你使用的协议，在请求头中任选对应方式携带 API 密钥：
+
+| 协议 | 请求头名称 | 示例值 |
+| --- | --- | --- |
+| **OpenAI（`/v1/responses`、`/v1/chat/completions`、`/v1/models`）** | `Authorization` | `Bearer sk-...` |
+| **Anthropic 原生（`/v1/messages`）** | `x-api-key` | `sk-...` |
+| **Google Gemini 原生（`/v1beta/...`）** | `x-goog-api-key` | `sk-...` |
+
+## 响应头与请求追踪
+
+每次请求（无论成功还是报错）都会在响应头中返回唯一的 **`X-Request-Id`**（Anthropic 协议同时返回 `Request-Id`）：
+- 可直接在 [StochEdge 控制台](https://www.stochedge.com) → **「调用日志」** 按该请求号精确检索对应的 Token 与计费明细；
+- 反馈问题或排查报错时，只需提供 `X-Request-Id`，切勿泄露你的完整 API 密钥。
+
+## 速率限制与并发
+
+- 账户级每分钟请求数（RPM）与防透支并发预占由网关统一保障；触发限流时会返回 HTTP `429` 及 `Retry-After` 响应头，建议客户端实现指数退避重试。
+- 所有流式接口（`stream: true`）均采用零缓冲 SSE 逐块推送，支持超长深度思考不断连。
