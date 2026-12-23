@@ -45,7 +45,6 @@
     ]
   },
   "api": {
-    "openapi": "/openapi.json",
     "playground": {
       "display": "interactive"
     }
@@ -91,7 +90,7 @@
           },
           {
             "group": "接口端点",
-            "openapi": "/openapi.json"
+            "openapi": "openapi.json"
           }
         ]
       },
