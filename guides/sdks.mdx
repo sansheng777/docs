@@ -1,11 +1,12 @@
 ---
-title: "官方 SDK 代码示例"
+title: "官方 SDK"
+sidebarTitle: "官方 SDK"
 description: "使用 Anthropic、OpenAI 与 Google Gemini 官方 Python / Node.js SDK 接入 StochEdge。"
 ---
 
 只需在官方 SDK 初始化时替换 `base_url` 与 `api_key`，即可无缝切换到 StochEdge，无需修改业务代码。
 
-## Anthropic SDK（Claude 原生 `/v1/messages`）
+## Anthropic SDK
 
 支持流式输出、自适应思考（`thinking: { type: "adaptive" }`）与 Prompt Cache（`cache_control: { type: "ephemeral" }`）。
 
@@ -60,7 +61,7 @@ for await (const event of stream) {
 
 </CodeGroup>
 
-## OpenAI SDK（`/v1/responses` 与 `/v1/chat/completions`）
+## OpenAI SDK
 
 推荐 GPT 6.x 系列优先使用新版 **`responses.create`** 接口；旧项目也可继续使用 `chat.completions.create`（同时兼容调用 Claude 与 Gemini）。
 
@@ -132,7 +133,7 @@ for await (const event of stream) {
 
 </CodeGroup>
 
-## Google Gemini SDK（原生 `/v1beta`）
+## Google Gemini SDK
 
 使用官方 `google-genai` SDK，通过 `http_options.base_url` 指向 `https://api.stochedge.com`（不带 `/v1`）。
 
