@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" fill="none">
+  <defs>
+    <linearGradient id="bg-d" x1="0" y1="0" x2="1200" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0D14"/>
+      <stop offset="50%" stop-color="#101526"/>
+      <stop offset="100%" stop-color="#0B0D14"/>
+    </linearGradient>
+    <radialGradient id="glow-d" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#3B5BDB" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#8EA2F2" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#3B5BDB" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots-d" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#8EA2F2" fill-opacity="0.14"/>
+    </pattern>
+    <linearGradient id="line-d" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569" stop-opacity="0.4"/>
+      <stop offset="50%" stop-color="#8EA2F2" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#475569" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="440" rx="20" fill="url(#bg-d)"/>
+  <rect width="1200" height="440" rx="20" fill="url(#dots-d)"/>
+  <ellipse cx="600" cy="220" rx="460" ry="200" fill="url(#glow-d)"/>
+  <rect x="0.5" y="0.5" width="1199" height="439" rx="19.5" stroke="#8EA2F2" stroke-opacity="0.18"/>
+
+  <!-- Connection curves -->
+  <path d="M312 126 C395 126, 405 204, 468 204" stroke="url(#line-d)" stroke-width="1.8" fill="none"/>
+  <path d="M312 220 L468 220" stroke="url(#line-d)" stroke-width="1.8" fill="none"/>
+  <path d="M312 314 C395 314, 405 236, 468 236" stroke="url(#line-d)" stroke-width="1.8" fill="none"/>
+
+  <path d="M732 204 C795 204, 805 126, 888 126" stroke="url(#line-d)" stroke-width="1.8" fill="none"/>
+  <path d="M732 220 L888 220" stroke="url(#line-d)" stroke-width="1.8" fill="none"/>
+  <path d="M732 236 C795 236, 805 314, 888 314" stroke="url(#line-d)" stroke-width="1.8" fill="none"/>
+
+  <circle cx="402" cy="166" r="3.5" fill="#8EA2F2"/>
+  <circle cx="402" cy="220" r="3.5" fill="#8EA2F2"/>
+  <circle cx="798" cy="166" r="3.5" fill="#8EA2F2"/>
+  <circle cx="798" cy="220" r="3.5" fill="#8EA2F2"/>
+  <circle cx="798" cy="274" r="3.5" fill="#8EA2F2"/>
+
+  <!-- Left Client Cards -->
+  <g>
+    <rect x="86" y="96" width="226" height="60" rx="12" fill="#151926" stroke="#262E45"/>
+    <rect x="104" y="112" width="28" height="28" rx="7" fill="#1E2744"/>
+    <path d="M113 122l4 4-4 4M119 130h5" stroke="#8EA2F2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="144" y="124" fill="#F8FAFC" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="600">Claude Code</text>
+    <text x="144" y="142" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">/v1/messages</text>
+
+    <rect x="86" y="190" width="226" height="60" rx="12" fill="#151926" stroke="#262E45"/>
+    <rect x="104" y="206" width="28" height="28" rx="7" fill="#1E2744"/>
+    <path d="M113 216l4 4-4 4M119 224h5" stroke="#8EA2F2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="144" y="218" fill="#F8FAFC" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="600">Codex CLI</text>
+    <text x="144" y="236" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">/v1/responses</text>
+
+    <rect x="86" y="284" width="226" height="60" rx="12" fill="#151926" stroke="#262E45"/>
+    <rect x="104" y="300" width="28" height="28" rx="7" fill="#1E2744"/>
+    <path d="M112 310l6-3 6 3-6 3-6-3zM112 315l6 3 6-3" stroke="#8EA2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="144" y="312" fill="#F8FAFC" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="600">Cursor / SDKs</text>
+    <text x="144" y="330" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">Native &amp; OpenAI</text>
+  </g>
+
+  <!-- Center StochEdge Gateway Hub -->
+  <g>
+    <rect x="468" y="136" width="264" height="168" rx="18" fill="#131828" stroke="#6B85EC" stroke-opacity="0.55" stroke-width="1.5"/>
+    <rect x="500" y="162" width="38" height="38" rx="10" fill="#090B10" stroke="#2A3350"/>
+    <path d="M510 187l6.2-6.2 4 3.2 8.8-9.5" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="529" cy="174.5" r="2.8" fill="#8EA2F2"/>
+    <text x="550" y="180" fill="#FFFFFF" font-family="Inter, -apple-system, sans-serif" font-size="19" font-weight="700" letter-spacing="-0.02em">StochEdge</text>
+    <text x="550" y="198" fill="#8EA2F2" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="500">api.stochedge.com</text>
+
+    <rect x="492" y="218" width="104" height="26" rx="7" fill="#1E294E"/>
+    <text x="544" y="235" text-anchor="middle" fill="#C7D3FB" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="600">95%+ Cache</text>
+
+    <rect x="604" y="218" width="104" height="26" rx="7" fill="#1E294E"/>
+    <text x="656" y="235" text-anchor="middle" fill="#C7D3FB" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="600">SSE Stream</text>
+
+    <rect x="492" y="254" width="216" height="26" rx="7" fill="#0F1422" stroke="#242E4B"/>
+    <text x="600" y="271" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">Thinking Signatures · Native Pass</text>
+  </g>
+
+  <!-- Right Model Provider Cards -->
+  <g>
+    <rect x="888" y="96" width="226" height="60" rx="12" fill="#151926" stroke="#262E45"/>
+    <circle cx="914" cy="126" r="5" fill="#8EA2F2"/>
+    <text x="932" y="124" fill="#F8FAFC" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="600">Claude 5.6 / Fable</text>
+    <text x="932" y="142" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">Cache 0.025x – 0.05x</text>
+
+    <rect x="888" y="190" width="226" height="60" rx="12" fill="#151926" stroke="#262E45"/>
+    <circle cx="914" cy="220" r="5" fill="#34D399"/>
+    <text x="932" y="218" fill="#F8FAFC" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="600">GPT 6.x</text>
+    <text x="932" y="236" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">Standard &amp; Ultrafast</text>
+
+    <rect x="888" y="284" width="226" height="60" rx="12" fill="#151926" stroke="#262E45"/>
+    <circle cx="914" cy="314" r="5" fill="#818CF8"/>
+    <text x="932" y="312" fill="#F8FAFC" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="600">Gemini 4</text>
+    <text x="932" y="330" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">v1beta · thoughtSig</text>
+  </g>
+</svg>

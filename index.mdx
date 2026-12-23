@@ -1,98 +1,41 @@
 ---
 title: "欢迎使用 StochEdge"
 sidebarTitle: "概览"
-description: "一把 API Key 原生直通 Claude 5.6、GPT 6.x 与 Gemini 4——完整透传 Prompt Cache、深度思考签名与超长流式推理。"
+description: "一把 API Key 原生直通 Claude 5.6、GPT 6.x 与 Gemini 4，完整透传 Prompt Cache、深度思考签名与超长流式推理。"
 ---
 
-<CardGroup cols={2}>
-  <Card title="3 分钟快速开始" icon="bolt" color="#3B5BDB" href="/quickstart" horizontal>
-    注册充值、获取 API Key 并核对三家协议 Base URL，立即跑通第一条请求。
+<img src="/images/hero-light.svg" alt="StochEdge API Gateway" className="block w-full rounded-xl dark:hidden" />
+<img src="/images/hero-dark.svg" alt="StochEdge API Gateway" className="hidden w-full rounded-xl dark:block" />
+
+StochEdge 是面向 AI 编程开发者与生产应用的大模型原生 API 网关。使用同一把 API Key，即可零损接入 **Claude**、**GPT** 与 **Gemini** 全线主力模型。
+
+## 快速开始
+
+<Columns cols={2}>
+  <Card title="3 分钟快速开始" icon="rocket" href="/quickstart" cta="立即上手">
+    注册充值、创建密钥并核对三家协议 Base URL，跑通第一条请求。
   </Card>
-  <Card title="API 参考与在线调试台" icon="square-terminal" color="#059669" href="/api-reference/introduction" horizontal>
-    直接在浏览器中填入你的 API Key 实测 Claude、GPT 与 Gemini 原生接口。
+  <Card title="Claude Code 接入" icon="terminal" href="/guides/claude-code" cta="查看配置">
+    原生 `/v1/messages` 透传，支持自适应思考签名与 95%+ 缓存命中。
   </Card>
-</CardGroup>
-
-## 选择你的接入场景
-
-<CardGroup cols={3}>
-  <Card title="Claude Code" icon="terminal" color="#D97706" href="/guides/claude-code">
-    原生 `/v1/messages` 透传，支持自适应思考签名回传与 **95%+** 缓存命中。
+  <Card title="Codex CLI / OpenCode" icon="code" href="/guides/codex-cli" cta="查看配置">
+    原生 `/v1/responses` 协议，支持 `default` 标准档与 `gpt-fast` 极速档。
   </Card>
-  <Card title="Codex CLI / OpenCode" icon="microchip" color="#2563EB" href="/guides/codex-cli">
-    原生 `/v1/responses` 协议，支持 `default` 标准档与 `gpt-fast` 极速档切换。
+  <Card title="API 参考与在线调试" icon="brackets-curly" href="/api-reference/introduction" cta="在线试用">
+    在浏览器中直接填入你的 API Key 实测各厂商原生端点。
   </Card>
-  <Card title="IDE 与桌面客户端" icon="layer-group" color="#7C3AED" href="/guides/clients">
-    Cursor、Cline、Roo Code、Cherry Studio 与 Chatbox 照抄即用配置。
-  </Card>
-  <Card title="官方 SDK 接入" icon="code" color="#0891B2" href="/guides/sdks">
-    Python / Node.js 官方 Anthropic、OpenAI 与 Google GenAI SDK 零侵入替换。
-  </Card>
-  <Card title="模型目录与计费" icon="coins" color="#EA580C" href="/reference/pricing">
-    14 款主力模型透明美元单价，缓存读低至 **`0.025×`–`0.05×`**。
-  </Card>
-  <Card title="常见报错与排查" icon="life-ring" color="#4B5563" href="/reference/faq">
-    HTTP 400 / 401 / 403 / 404 / 429 速查手册与预占说明。
-  </Card>
-</CardGroup>
+</Columns>
 
-## 一图看懂接入链路
+## 三步完成接入
 
-```mermaid
-flowchart LR
-    A["Claude Code / Codex CLI<br/>Cursor / 官方 SDK"] -->|"一把 API Key<br/>原生协议直连"| B["api.stochedge.com<br/>零缓冲 SSE · 粘性缓存 · 防透支"]
-    B -->|"/v1/messages"| C["Anthropic Claude 5.6 / Fable"]
-    B -->|"/v1/responses"| D["OpenAI GPT 6.x 标准 / 极速"]
-    B -->|"/v1beta"| E["Google Gemini 4"]
-```
-
-## Base URL 速查
-
-| 协议类型 | 典型客户端 | Base URL | 鉴权请求头 |
-| --- | --- | --- | --- |
-| **OpenAI 协议** | Codex CLI、Cursor、OpenAI SDK、全模型兼容 | `https://api.stochedge.com/v1` | `Authorization: Bearer sk-...` |
-| **Anthropic 原生** | Claude Code、Anthropic SDK、Cline | `https://api.stochedge.com` | `x-api-key: sk-...` |
-| **Google Gemini 原生** | `google-genai` SDK、Cherry Studio | `https://api.stochedge.com` | `x-goog-api-key: sk-...` |
-
-<Warning>
-Anthropic 与 Gemini 原生协议的 Base URL 结尾**不要加 `/v1`**（SDK 会自动拼接 `/v1/messages` 或 `/v1beta/...`）；只有 OpenAI 协议才带 `/v1`。
-</Warning>
-
-## 30 秒开跑示例
-
-<CodeGroup>
-
-```json Claude Code (~/.claude/settings.json)
-{
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://api.stochedge.com",
-    "ANTHROPIC_AUTH_TOKEN": "sk-你的密钥",
-    "ANTHROPIC_MODEL": "claude-opus-5-6"
-  }
-}
-```
-
-```toml Codex CLI (~/.codex/config.toml)
-model_provider = "stochedge"
-model = "gpt-6.2-sol"
-
-[model_providers.stochedge]
-name = "StochEdge"
-base_url = "https://api.stochedge.com/v1"
-env_key = "STOCHEDGE_API_KEY"
-wire_api = "responses"
-```
-
-```bash cURL 快速验证
-curl -sS https://api.stochedge.com/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "x-api-key: sk-你的密钥" \
-  -H "anthropic-version: 2023-06-01" \
-  -d '{
-    "model": "claude-sonnet-5-6",
-    "max_tokens": 256,
-    "messages": [{"role": "user", "content": "Hello StochEdge"}]
-  }'
-```
-
-</CodeGroup>
+<Steps>
+  <Step title="创建 API 密钥">
+    前往 [StochEdge 控制台](https://www.stochedge.com) 充值并创建密钥：`default` 分组一把 Key 通吃全模型，`gpt-fast` 分组专享 GPT 极速档。
+  </Step>
+  <Step title="填入对应协议的 Base URL">
+    OpenAI 协议（Codex / Cursor / 兼容接口）填 `https://api.stochedge.com/v1`；Anthropic 原生（Claude Code）与 Gemini 原生填 `https://api.stochedge.com`（**不带 `/v1`**）。
+  </Step>
+  <Step title="开始编码或查看计费">
+    查看 [IDE 与桌面端配置](/guides/clients)、[官方 SDK 示例](/guides/sdks) 或 [14 款模型单价与缓存倍率](/reference/pricing)。
+  </Step>
+</Steps>

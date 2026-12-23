@@ -13,38 +13,11 @@
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
   },
-  "navbar": {
-    "links": [
-      {
-        "label": "模型广场",
-        "href": "https://www.stochedge.com/models"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "前往控制台",
-      "href": "https://www.stochedge.com"
-    }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "claude",
-      "chatgpt",
-      "cursor",
-      "mcp"
-    ]
-  },
-  "api": {
-    "playground": {
-      "display": "interactive"
-    }
-  },
   "navigation": {
-    "tabs": [
+    "anchors": [
       {
-        "tab": "开发文档",
+        "anchor": "开发文档",
+        "icon": "book-open",
         "groups": [
           {
             "group": "开始使用",
@@ -66,14 +39,22 @@
             "pages": [
               "guides/sdks"
             ]
+          },
+          {
+            "group": "计费与排查",
+            "pages": [
+              "reference/pricing",
+              "reference/faq"
+            ]
           }
         ]
       },
       {
-        "tab": "API 参考",
+        "anchor": "API 参考",
+        "icon": "code",
         "groups": [
           {
-            "group": "开始",
+            "group": "概览",
             "pages": [
               "api-reference/introduction"
             ]
@@ -85,29 +66,41 @@
         ]
       },
       {
-        "tab": "模型与动态",
-        "groups": [
-          {
-            "group": "价格与缓存",
-            "pages": [
-              "reference/pricing"
-            ]
-          },
-          {
-            "group": "产品动态",
-            "pages": [
-              "changelog"
-            ]
-          },
-          {
-            "group": "故障排查",
-            "pages": [
-              "reference/faq"
-            ]
-          }
+        "anchor": "更新日志",
+        "icon": "history",
+        "pages": [
+          "changelog"
         ]
       }
     ]
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "claude",
+      "chatgpt",
+      "cursor",
+      "mcp"
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "interactive"
+    }
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "模型广场",
+        "href": "https://www.stochedge.com/models"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "前往控制台",
+      "href": "https://www.stochedge.com"
+    }
   },
   "footer": {
     "socials": {
