@@ -1,7 +1,7 @@
 ---
 title: "常见报错与排查（FAQ）"
 sidebarTitle: "常见报错 FAQ"
-description: "快速定位 HTTP 400 / 401 / 403 / 404 / 429 / 502 / 503 等常见接口报错与解决方法。"
+description: "快速定位 HTTP 400 / 401 / 402 / 404 / 429 / 502 / 503 等常见接口报错与解决方法。"
 ---
 
 遇到报错时，请先查看响应体中的 JSON `error.message` 以及响应头中的 **`X-Request-Id`**。
@@ -16,14 +16,14 @@ description: "快速定位 HTTP 400 / 401 / 403 / 404 / 429 / 502 / 503 等常�
 | **`400`** | `"thinking.type.enabled" is not supported` | `claude-opus-5-6` 已采用 Anthropic 新版自适应思考，请将 `thinking` 改为 `{"type": "adaptive"}`。 |
 | **`400`** | `content_policy_violation`（内容合规拦截） | 请求触发平台安全合规规则（禁止违法有害内容、禁止系统提示词提取及模型蒸馏采集）。如确认属于正常开发误拦，请带 `X-Request-Id` 联系支持复核。 |
 | **`401`** | `invalid_api_key`（API 密钥无效） | 检查密钥是否完整以 `sk-` 开头、无多余空格或换行符，并在控制台确认密钥处于启用状态。 |
-| **`403`** | `insufficient_quota`（余额或预占不足） | 余额为 0 的账户无法调用模型；若有结余仍报此错，说明未限 `max_tokens` 导致预占过高，请充值或调小 `max_tokens` 后重试。 |
+| **`402`** | `insufficient_quota`（余额或预占不足） | 余额为 0 的账户无法调用模型；若有结余仍报此错，说明未限 `max_tokens` 导致预占过高，请充值或调小 `max_tokens` 后重试。 |
 | **`429`** | 请求过于频繁（触发速率限制） | 达到每分钟请求数（RPM）上限或并发突发阈值，请降低并发并按 `Retry-After` 退避重试。 |
 | **`502` / `503`** | 上游瞬时抖动或繁忙 | 网关已内置多级自动故障转移重试；若偶发返回 `502`/`503`，稍等数秒重试即可。 |
 
 ## 高频问题解答
 
 <AccordionGroup>
-  <Accordion title="为什么控制台余额还有 $0.50，却报 403 余额不足？" icon="wallet">
+  <Accordion title="为什么控制台余额还有 $0.50，却报 402 余额不足？" icon="wallet">
     网关放行前会按「输入长度 + `max_tokens` 输出上限」做最坏情况预占。未传 `max_tokens` 时部分模型会按最大输出上限（最高 128K tokens）计算预占金额。在请求中传入合理的 `max_tokens`（如 `2048` / `4096`），或保持账户余额在 `$2` 以上即可彻底避免。
   </Accordion>
 
