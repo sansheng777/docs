@@ -14,62 +14,68 @@
     "dark": "/logo/dark.svg"
   },
   "navigation": {
-    "anchors": [
+    "languages": [
       {
-        "anchor": "开发文档",
-        "icon": "book-open",
-        "groups": [
+        "language": "zh-CN",
+        "default": true,
+        "anchors": [
           {
-            "group": "开始使用",
-            "pages": [
-              "index",
-              "quickstart"
+            "anchor": "开发文档",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "开始使用",
+                "pages": [
+                  "index",
+                  "quickstart"
+                ]
+              },
+              {
+                "group": "AI 编程工具",
+                "pages": [
+                  "guides/claude-code",
+                  "guides/codex-cli",
+                  "guides/clients"
+                ]
+              },
+              {
+                "group": "开发者 SDK",
+                "pages": [
+                  "guides/sdks"
+                ]
+              },
+              {
+                "group": "计费与排查",
+                "pages": [
+                  "reference/pricing",
+                  "reference/faq"
+                ]
+              }
             ]
           },
           {
-            "group": "AI 编程工具",
-            "pages": [
-              "guides/claude-code",
-              "guides/codex-cli",
-              "guides/clients"
+            "anchor": "API 参考",
+            "icon": "code",
+            "groups": [
+              {
+                "group": "概览",
+                "pages": [
+                  "api-reference/introduction"
+                ]
+              },
+              {
+                "group": "接口端点",
+                "openapi": "openapi.json"
+              }
             ]
           },
           {
-            "group": "开发者 SDK",
+            "anchor": "更新日志",
+            "icon": "history",
             "pages": [
-              "guides/sdks"
-            ]
-          },
-          {
-            "group": "计费与排查",
-            "pages": [
-              "reference/pricing",
-              "reference/faq"
+              "changelog"
             ]
           }
-        ]
-      },
-      {
-        "anchor": "API 参考",
-        "icon": "code",
-        "groups": [
-          {
-            "group": "概览",
-            "pages": [
-              "api-reference/introduction"
-            ]
-          },
-          {
-            "group": "接口端点",
-            "openapi": "openapi.json"
-          }
-        ]
-      },
-      {
-        "anchor": "更新日志",
-        "icon": "history",
-        "pages": [
-          "changelog"
         ]
       }
     ]
