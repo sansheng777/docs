@@ -50,6 +50,12 @@
                   "reference/pricing",
                   "reference/faq"
                 ]
+              },
+              {
+                "group": "排查与实测",
+                "pages": [
+                  "audits/gpt-pseudo-degradation"
+                ]
               }
             ]
           },

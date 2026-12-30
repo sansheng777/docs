@@ -1,0 +1,106 @@
+---
+title: "用中转站调 GPT 为什么会“伪降智”？"
+sidebarTitle: "GPT 中转“伪降智”排查与自检"
+description: "拆解 GPT-5 / GPT-6 中转站网关与协议层最常见的四类“伪降智”原因（协议退化、丢 encrypted_content、改写提示词与前缀、档位虚标与假流式），附零依赖本地自检脚本与 StochEdge 实测记录。"
+---
+
+用中转站调 GPT-5 / GPT-6 写代码或跑 Agent 时，很多人用一阵子会觉得模型变笨了：多轮工具调用反复绕弯、上下文好像没记住，或者账单莫名变贵。随手丢一道逻辑题、糖果题其实很难定性——因为体感变差里，相当大一部分并不是模型本身变笨，而是**中转网关和协议层转发破坏了原生机制导致的“伪降智”**。
+
+这类问题跟底层号池的概率性软降级不一样，它们大多是**确定性、可复现、1 分钟就能测出来**的。下面按排查优先级拆解最常见的四类网关与协议层原因，以及怎么自己验证。
+
+## 1. 没走原生 `/v1/responses`，走了老接口 `/v1/chat/completions`
+
+目前不少聊天客户端默认配置、部分 Agent 封装和旧脚本仍在调 `/v1/chat/completions`，有些中转站也只主打兼容老接口。
+
+问题在于 GPT-5 / GPT-6 的多轮编码和工具调用是围绕 `/v1/responses` 设计的。老接口没有原生字段承载加密推理项（`encrypted_content`）和 `prompt_cache_key`。在无状态（`store: false`）下，每轮把工具结果传回去时，模型拿不到上一轮的推理状态，只能从头重想。
+
+开源社区（`sub2api#6632`）在同一个后端池上测过对比：原生 `/v1/responses` 缓存命中能到 `95%+`，单轮新输入 `2k–4k`；经 `/v1/chat/completions` 转译后缓存掉到 `84.6%`，单轮新输入涨到 `10k` 左右。另外部分旧版转译实现还会把 `system` 提示词同时写进顶层 `instructions` 和 `input[role=developer]` 两份，冷请求输入直接接近翻倍。
+
+**怎么测**：先看客户端实际请求的 URL 是不是 `/v1/responses`，以及响应对象是不是原生 `resp_` 结构。入口是老接口时，先切协议再判断后端。
+
+## 2. 中转网关在 `/v1/responses` 链路里丢了 `encrypted_content`
+
+在 `store: false` 下，OpenAI 服务端不存对话状态，默认也不给完整思维链原文，而是把内部推理状态加密放进 `reasoning` 块的 `encrypted_content` 字段返给客户端；下一轮客户端原样带回，服务端解密续推（跟 Claude 的 `thinking + signature` 作用类似）。
+
+最容易踩坑的地方在于，**这个字段在转发途中丢了通常不会报错，接口照样回 `200`**。但丢了它，前缀断裂会掉缓存，模型每步工具调用还得重头思考（思考 token 按输出价算，是输入价的 5 倍），多轮改代码很容易忘掉前面的约束。
+
+中转站丢密文常见两种情况：
+
+- **转发层实现漏了（每轮都丢）**：网关重拼 SSE 的 `response.output_item.done` 时漏写 `encrypted_content`，或者入站反序列化、清洗时把它洗掉了。
+- **号池切号兜底时剥掉（看切号频率）**：密文通常绑定签发账号。底层的粘性账号触发限流或故障时，后台为了不断流必须切去其他健康账号；新号解不开旧密文会报 `invalid_encrypted_content`，网关常见止损做法是删掉旧密文重试。偶发故障切一次很难完全避免，但超卖严重的中转站高频切号，用起来就是持续失忆。
+
+**怎么测**：不能只看第一轮有没有返回 `encrypted_content`（很多网关出站有、入站会洗掉）。第一轮带 `store: false` 和 `include: ["reasoning.encrypted_content"]` 拿到密文，第二轮**故意把 `encrypted_content` 改成无效乱码传回去**：真正透传的通道会直接报 `400`（直连原生常见 `invalid_encrypted_content`，隐藏上游报错细节的网关如 StochEdge 会归一为 `400 invalid_request`）；如果乱码都能 `200` 通过，说明回传的密文根本没送给模型。
+
+## 3. 中转网关改写了提示词或前缀字节
+
+按 OpenAI 文档，从 GPT-6.2（Astra、Sol）开始，顶层 `instructions` 会拼在 `input` 后面，且**不进缓存、每轮按未缓存输入全价计费**；可复用的系统提示词必须放进 `input` 开头的 `role: "developer"` 里。官方文档同时注明：前缀一旦被改动，服务端不仅中断缓存复用，还会**主动丢弃前缀变动之后的 `reasoning` 推理项**，导致模型重推甚至质量下降。
+
+中转网关如果在提示词层乱动，常见三种问题：
+
+- **缺省暗塞模板**：像 OpenCode 这类客户端按新规范把自己的系统提示词放在 `input[role=developer]`、顶层 `instructions` 留空。一些没改干净默认配置的网关看到顶层 `instructions` 为空，会自动补一段 `4,300–5,000+` token 的内置编程模板进去——既多扣几千 token，又和客户端自己的工具指令冲突。
+- **把 `developer` 拎回 `instructions` 或重复写入**：拎回顶层会直接废掉 GPT-6.2+ 的系统提示词缓存；两处各写一份则让冷请求输入翻倍。
+- **非保真重序列化**：把请求体完整反序列化再重新打包时，若打乱 `tools` 里的键序、或把 `<` `>` 转义成 `\u003c` `\u003e`，跨轮前缀字节就对不上了，缓存和后续推理项都会受损。
+
+**怎么测**：
+
+- 不传 `instructions`，发短、中、长三档纯词表看 `usage.input_tokens`：纯净原生通道偏移只有个位数（约 `7` token）；部分带默认托管工具声明的后端在 `300` 左右；如果短词输入飙到 `4,400–5,100`，就是被网关塞了默认提示词；如果三档斜率明显大于 `1.0`，说明存在计数放大。
+- 把长前缀放进 `input[role=developer]` 并携带固定 `prompt_cache_key` 连发两轮，核对第 2 轮 `cached_tokens` 命中率与后台实际扣费折扣（StochEdge GPT 6.x 缓存读为 `0.05×`，官方基准通常为 `0.10×`）。
+- 构造约 `10K` 文本（可按需调大）在头、中、尾各埋随机词，验证三处均可召回，排除长上下文丢失。
+
+## 4. 档位虚标、代理整包缓冲（假流式），以及排查边界说明
+
+- **极速档与假流式**：按 OpenAI 文档，`ultrafast` 目前仅支持 `gpt-6.2-sol`、`gpt-6.2-astra`（及旧款 `6-astra`、`6.1-sol`）；`gpt-6.3-astra` 最高是 `fast`（返回 `service_tier: "priority"`），`gpt-6.1-terra` 也不支持 `ultrafast`。测极速档直接拿 `gpt-6.2-sol` 连续多轮核对响应里的 `service_tier` 和低思考下的纯正文速度（真 `ultrafast` 通常在 `600–800 tok/s`，标准档多在 `50–100 tok/s` 左右；不能只看 JSON 里的档位字符串，也要核对实际速度）。另外还要看 SSE 的分片时间分布：如果前面干等好几秒不出字，最后几百毫秒一口气倾泻完，属于中间代理整包缓冲的假流式，不仅体感卡顿，还会把测速工具的瞬时 TPS 拉成虚高。
+
+<Note>
+**排查边界说明（号池 / 官方侧的概率性降级）**：上面四类都是网关和协议层可以确定性测出的“伪降智”，也是本文配套脚本的主攻范围。至于底层账号本身被官方服务端静默降级（比如返回仍显示 `gpt-6.3-astra` 但实际路由到轻量模型），由于官方规则未公开、状态可能几分钟内实时翻转，轻量脚本无法给出 100% 绝对定性；排查这类问题时有两个常见误判要避开：
+
+1. **别拿 `reasoning_tokens` 少来判降智**：实测被暗降的轻量模型在同等 `effort` 下消耗的思考 token 反而可能更多。
+2. **2026 年 12 月 24 日后旧版“发音频报 400”测法已失效**：官方已改为静默丢弃并回 `200`。
+
+如果要顺带观察晚高峰掉速、切号或降档漂移，挂一个 24 小时低频抽检脚本看可用率、TTFT P95 与稳态 `text_tps` 更稳妥。
+</Note>
+
+## 本地自检脚本与 StochEdge 实测记录
+
+上面这些检查项已整理成单文件 Python 3 脚本（零第三方依赖）开源在 GitHub。没有做成在线检测网页，因为让用户把 API Key 填进陌生网站本身就不合理；脚本纯本机运行、只读环境变量，Key 不出本机：
+
+```bash
+export OPENAI_BASE_URL="https://api.stochedge.com/v1"
+export OPENAI_API_KEY="sk-..."
+
+# 约 1 分钟快检（原生接口、encrypted_content 篡改回传、3 档偏移、缓存、工具、长文召回、档位/流式、并发）
+python3 gpt_audit.py --model gpt-6.2-sol --no-color
+
+# 24 小时低频抽检（每 30 分钟 1 轮，输出可用率、晚高峰 P95、档位漂移与缓冲统计）
+python3 gpt_audit.py --mode soak --model gpt-6.2-sol --interval 1800 --duration 86400 --soak-log soak.jsonl
+```
+
+下面是用同一份脚本实跑 **StochEdge**（`gpt-6.2-sol` 标准档）的原始终端输出，你也可以直接拿这套脚本复测 StochEdge 或手里的其他中转站：
+
+```text
+=== gpt-relay-audit v1.0.0 (quick) ===
+time_utc    : 2026-12-30T09:36:24Z
+endpoint    : https://api.stochedge.com/v1/responses
+model       : gpt-6.2-sol
+------------------------------------------------------------------------
+[PASS] [1/8] native_responses: http=200 id=resp_ model=gpt-6.2-sol anchor=True kw=True zw=0 (3444.9ms)
+[PASS] [2/8] encrypted_content: sse_done_len=3192 valid_rt=200 tamper_http=400(rejected) rtok=75 ans_ok=True
+       tamper 400 detail: {"error":{"code":"invalid_request","message":"请求参数有误或超出模型限制 (Invalid request)","param":"input","type":"invalid_request_error"}}
+[PASS] [3/8] prompt_injection: vec=7/85/241 offset~=7.0 slope=1.0 (clean_zero_injection)
+[PASS] [4/8] prompt_cache: t1_in=1958 t2_cached=1955 ratio=99.8% (wait=5.0s)
+[PASS] [5/8] tool_roundtrip: t1_ok=True call_valid=True t2_ok=True result_used=True
+[PASS] [6/8] context_recall: in_tok=10430 head=True mid=True tail=True
+[PASS] [7/8] stream_and_tier: tier=default ttft=1836.3ms text_tps=51.7 chunks=261 span=5128.3ms fake_stream=False
+[PASS] [8/8] concurrency_burst: 3/3 ok ttft_ms=[2485.7, 3748.8, 3817.9] tiers=['default']
+------------------------------------------------------------------------
+SUMMARY: PASS=8 WARN=0 FAIL=0 SKIP=0 | tokens(in=15567 cached=1955 out=764 reasoning=75)
+```
+
+<CardGroup cols={2}>
+  <Card title="开源自检脚本（GitHub）" icon="github" href="https://github.com/StochEdge/gpt-relay-audit">
+    单文件 Python 3（零依赖），本地复测任意 `/v1/responses` 通道的透传、缓存与档位真实性。
+  </Card>
+  <Card title="Codex CLI / OpenCode 接入指南" icon="terminal" href="/guides/codex-cli">
+    查看 StochEdge GPT 6.x 原生 `/v1/responses` 与标准 / 快速 / 极速三档配置方法。
+  </Card>
+</CardGroup>
