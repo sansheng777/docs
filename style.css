@@ -28,3 +28,9 @@ header a[href="https://www.stochedge.com"]:not(:has(img)):not(:has(svg)):hover {
   padding-top: 0.42rem;
   padding-bottom: 0.42rem;
 }
+
+/* 左侧边栏底部留出充足呼吸空间，避免最后一项紧贴视口底边 */
+[data-layout-item="sidebar"] [data-component-item="scroll-area-content"],
+[data-sidebar-section="scroll"] [data-component-item="scroll-area-content"] {
+  padding-bottom: 4.5rem !important;
+}
