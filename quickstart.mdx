@@ -17,7 +17,8 @@ description: "3 分钟完成注册、充值、创建 API 密钥并跑通第一�
   <Step title="创建 API 密钥">
     进入 **「API 密钥」** 页面，点击 **「新建密钥」**：
     - **默认全模型组（`default`）**：一把 Key 同时调用 Claude、GPT 标准档与 Gemini 全部模型。
-    - **GPT 极速档（`gpt-ultrafast`）**：需要 GPT Ultrafast 极速输出时，单独新建一把绑定 `gpt-ultrafast` 分组的密钥。
+    - **GPT 快速档（`gpt-fast`，`1.2×`）**：需要 `priority` 快速推理（支持 `gpt-6.3-astra` / `gpt-6.2-astra` / `gpt-6.2-sol`）时，新建绑定 `gpt-fast` 分组的密钥。
+    - **GPT 极速档（`gpt-ultrafast`，`1.7×`）**：需要纯 Ultrafast 极速输出（支持 `gpt-6.2-astra` / `gpt-6.2-sol`）时，新建绑定 `gpt-ultrafast` 分组的密钥。
   </Step>
   <Step title="配置 Base URL 与密钥发起调用">
     复制生成的 `sk-...` 密钥，按下方协议对照表填入对应客户端或 SDK 即可开始使用。
