@@ -3,7 +3,7 @@ title: "Codex CLI / OpenCode"
 description: "在 Codex CLI 与 OpenCode 中接入 StochEdge GPT 6.x 原生 /v1/responses 接口，灵活切换标准档与极速档。"
 ---
 
-StochEdge 完整支持 OpenAI 原生 **`/v1/responses`** 协议及 Codex CLI 会话头透传，多轮编码实测缓存命中率可达 **99%+**，并提供 **标准档（`default`）** 与 **极速档（`gpt-fast`）** 两档可选。
+StochEdge 完整支持 OpenAI 原生 **`/v1/responses`** 协议及 Codex CLI 会话头透传，多轮编码实测缓存命中率可达 **99%+**，并提供 **标准档（`default`）** 与 **极速档（`gpt-ultrafast`）** 两档可选。
 
 ## 标准档 vs 极速档
 
@@ -12,10 +12,10 @@ StochEdge 完整支持 OpenAI 原生 **`/v1/responses`** 协议及 Codex CLI 会
 | 档位 | 密钥分组 | `service_tier` | 价格倍率 | 适合场景 |
 | --- | --- | --- | --- | --- |
 | **GPT 标准档** | `default` | 强制 `default` | `1.0×`（例：`gpt-6.2-sol` `$0.1492 / $0.7460`） | 日常编码、性价比优先、一把 Key 同时混用 Claude / Gemini |
-| **GPT 极速档** | `gpt-fast` | `ultrafast` | `1.4×`（例：`gpt-6.2-sol` `$0.2089 / $1.0444`） | 对输出速度极其敏感的实时编码与多 Agent 并行（实测提速约 2–3.7×） |
+| **GPT 极速档** | `gpt-ultrafast` | `ultrafast` | `1.4×`（例：`gpt-6.2-sol` `$0.2089 / $1.0444`） | 对输出速度极其敏感的实时编码与多 Agent 并行（实测提速约 2–3.7×） |
 
 <Tip>
-只需在控制台新建一把分组选择 **`gpt-fast`** 的 API 密钥并替换配置中的密钥即可切到纯 Ultrafast 极速档（支持 `gpt-6.2-astra`、`gpt-6.2-sol` 2 款模型；`gpt-6.3-astra`、`gpt-6.1-terra` 仅支持标准档），模型名和 Base URL 完全不用改。
+只需在控制台新建一把分组选择 **`gpt-ultrafast`** 的 API 密钥并替换配置中的密钥即可切到纯 Ultrafast 极速档（支持 `gpt-6.2-astra`、`gpt-6.2-sol` 2 款模型；`gpt-6.3-astra`、`gpt-6.1-terra` 仅支持标准档），模型名和 Base URL 完全不用改。
 </Tip>
 
 ## Codex CLI 接入配置

@@ -151,7 +151,7 @@
         "operationId": "createOpenAIResponse",
         "tags": ["OpenAI 协议"],
         "summary": "创建 OpenAI Responses 推理",
-        "description": "GPT 6.x 与 Codex CLI 推荐使用的原生 Responses 接口。`default` 分组密钥自动锁定标准档（`service_tier: \"default\"`）；使用 `gpt-fast` 分组密钥可开启 Ultrafast 极速档。",
+        "description": "GPT 6.x 与 Codex CLI 推荐使用的原生 Responses 接口。`default` 分组密钥自动锁定标准档（`service_tier: \"default\"`）；使用 `gpt-ultrafast` 分组密钥可开启 Ultrafast 极速档。",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
