@@ -151,7 +151,7 @@
         "operationId": "createOpenAIResponse",
         "tags": ["OpenAI 协议"],
         "summary": "创建 OpenAI Responses 推理",
-        "description": "GPT 6.x 与 Codex CLI 推荐使用的原生 Responses 接口。`default` 分组密钥自动锁定标准档（`service_tier: \"default\"`）；使用 `gpt-fast` 分组密钥开启 Fast 快速档（`priority`），使用 `gpt-ultrafast` 分组密钥开启 Ultrafast 极速档。",
+        "description": "GPT 6.x 与 Codex CLI 推荐使用的原生 Responses 接口。控制台「标准全模型」密钥锁定标准档（`service_tier: \"default\"`）；「全模型 · GPT 快速档 / 极速档」密钥自动为支持的 GPT 路由至 Fast（`priority`）或 Ultrafast 档并在故障时逐级回落。单次完整输入（含缓存）超过 272,000 Tokens 时按官方长上下文阶梯计费（输入与缓存读 2×、输出 1.5×）。",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
@@ -226,7 +226,7 @@
         "operationId": "createChatCompletion",
         "tags": ["OpenAI 协议"],
         "summary": "通用对话补全（全模型兼容）",
-        "description": "标准 OpenAI Chat Completions 兼容接口，支持使用同一把 `default` 分组密钥调用 GPT、Claude 与 Gemini 全部模型（适合 Cursor 及各类兼容客户端）。",
+        "description": "标准 OpenAI Chat Completions 兼容接口，支持使用同一把全模型密钥调用 GPT、Claude 与 Gemini 全部模型（适合 Cursor 及各类兼容客户端）。",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
